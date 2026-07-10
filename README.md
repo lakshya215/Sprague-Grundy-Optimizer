@@ -10,7 +10,7 @@ This project was engineered to solve complex state-space DAG traversals with max
 
 ## 🧠 Architecture & Low-Latency Optimizations
 
-To achieve sub-microsecond state evaluation, this engine implements several advanced systems programming techniques:
+To achieve extreme state evaluation speeds, this engine implements several advanced systems programming techniques:
 
 * **Zero-Cost Abstractions via C++20 Concepts:** Game rules are defined using C++20 Concepts rather than abstract base classes. This enforces compile-time monomorphization, completely eliminating virtual table (vtable) lookup overhead and allowing the compiler to aggressively inline the state transition logic.
 * **Custom Memory Architecture:** Node-based containers like `std::unordered_map` induce cache-thrashing and heap fragmentation. This engine implements custom caching policies:
@@ -23,15 +23,15 @@ To achieve sub-microsecond state evaluation, this engine implements several adva
 
 Performance is measured using **Google Benchmark**. A custom global `operator new` allocator was injected during benchmarking to intercept and track dynamic heap allocations, proving the efficiency of the custom cache policies.
 
-*Note: Benchmarks run on a single core evaluating a state space of N=100,000.*
+*Note: Benchmarks run on a 16-thread 3.19 GHz CPU evaluating a heavy dense subtraction state space.*
 
-| Cache Strategy | State Space Pattern | Dynamic Allocations | Latency per State (ns) |
-| :--- | :--- | :--- | :--- |
-| `std::unordered_map` (Baseline) | Dense / Integer | ~100,000 | ~42.5 ns |
-| **Flat Hash Map (Optimized)** | Sparse / DAG | 12 (vector resizes) | ~7.8 ns |
-| **Direct Vector (Optimized)** | Dense / Integer | 1 (initial allocation) | **~1.2 ns** |
+| Cache Strategy | Dynamic Allocations | Latency per State |
+| :--- | :--- | :--- |
+| `std::unordered_map` (Baseline) | ~500,000 | ~154.0 ms |
+| **Flat Hash Map (Optimized)** | 4 | ~78.2 ms |
+| **Direct Vector (Optimized)** | 4 | **~19.3 ms** |
 
-*The custom memory implementations provide a **~35x speedup** over the standard library baseline by keeping the CPU pipeline fed and avoiding system calls to the kernel.*
+*The custom memory implementations successfully eliminated half a million dynamic heap allocations, providing an **~8x speedup (88% latency reduction)** over the standard library baseline by keeping the CPU pipeline fed and avoiding system calls to the OS kernel.*
 
 ## 🚀 Build Instructions
 
@@ -43,11 +43,12 @@ git clone [https://github.com/YOUR_USERNAME/Sprague-Grundy-Engine.git](https://g
 cd Sprague-Grundy-Engine
 
 # 2. Generate build files (Release mode for maximum optimization)
-mkdir build && cd build
-cmake -DCMAKE_BUILD_TYPE=Release ..
+mkdir build
+cd build
+cmake .. -G "Visual Studio 17 2022" -A x64
 
 # 3. Compile the benchmarking suite
 cmake --build . --config Release
 
 # 4. Run the benchmarks
-./sg_benchmarks
+.\Release\sg_benchmarks.exe
