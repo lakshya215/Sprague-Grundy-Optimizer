@@ -1,0 +1,14 @@
+# CMake build directories
+build/
+out/
+bin/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+
+# Compiled objects and executables
+*.o
+*.exe
+sg_benchmarks
